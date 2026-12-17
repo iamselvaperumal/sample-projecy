@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For My Everything 💖</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-obsidian: #0a0a0c;
+      --bg-card: #121216;
+      --pink-neon: #ff4d8d;
+      --pink-blush: #ff85b3;
+      --pink-magenta: #ff1a75;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-obsidian);
+      color: #f8e8ee;
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Typography helpers */
+    .font-serif-luxury {
+      font-family: 'Playfair Display', serif;
+    }
+    .font-script {
+      font-family: 'Dancing Script', cursive;
+    }
+
+    /* Ambient background canvas */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Confetti canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    /* Glassmorphism dark card */
+    .glass-card {
+      background: rgba(18, 18, 22, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 77, 141, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 26, 117, 0.08);
+    }
+
+    /* Neon Pink Glows */
+    .glow-pink {
+      box-shadow: 0 0 25px rgba(255, 77, 141, 0.55), 0 0 50px rgba(255, 26, 117, 0.25);
+    }
+
+    .text-glow {
+      text-shadow: 0 0 18px rgba(255, 77, 141, 0.65);
+    }
+
+    /* Glowing Button */
+    .btn-neon {
+      background: linear-gradient(135deg, #ff1a75 0%, #ff4d8d 55%, #ff85b3 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 25px rgba(255, 26, 117, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .btn-neon:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 35px rgba(255, 26, 117, 0.65), 0 0 20px rgba(255, 133, 179, 0.4);
+    }
+
+    .btn-neon:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Heart Pulse Animation */
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 18px rgba(255, 77, 141, 0.7)); }
+      15% { transform: scale(1.12); filter: drop-shadow(0 0 32px rgba(255, 26, 117, 0.95)); }
+      30% { transform: scale(1); filter: drop-shadow(0 0 18px rgba(255, 77, 141, 0.7)); }
+      45% { transform: scale(1.08); filter: drop-shadow(0 0 28px rgba(255, 133, 179, 0.85)); }
+    }
+
+    .heart-pulse {
+      animation: heartPulse 2.2s infinite ease-in-out;
+    }
+
+    /* Stage Transitions */
+    .stage {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Falling Heart Game Arena */
+    .game-arena {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: radial-gradient(circle at center, rgba(255, 26, 117, 0.08) 0%, rgba(10, 10, 12, 0.92) 75%);
+      border: 1px solid rgba(255, 77, 141, 0.3);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .falling-heart {
+      position: absolute;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 12px rgba(255, 77, 141, 0.85));
+      transition: transform 0.15s ease;
+      z-index: 10;
+    }
+
+    .falling-heart:active {
+      transform: scale(1.4);
+    }
+
+    /* 3D Flip Cards */
+    .flip-card {
+      perspective: 1000px;
+      height: 220px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .flip-card-front {
+      background: linear-gradient(145deg, #16161c, #0f0f13);
+      border: 1px solid rgba(255, 77, 141, 0.35);
+      box-shadow: inset 0 0 20px rgba(255, 26, 117, 0.08);
+    }
+
+    .flip-card-back {
+      background: linear-gradient(145deg, rgba(255, 26, 117, 0.18), rgba(18, 18, 22, 0.96));
+      border: 1px solid rgba(255, 133, 179, 0.65);
+      box-shadow: 0 0 25px rgba(255, 26, 117, 0.25);
+      transform: rotateY(180deg);
+    }
+
+    /* Typewriter Cursor */
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background-color: #ff4d8d;
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blink 0.85s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Floating Pop Text */
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -65px) scale(1.1); }
+    }
+
+    .pop-text {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 600;
+      color: #ff85b3;
+      text-shadow: 0 0 10px rgba(255, 26, 117, 0.9);
+      white-space: nowrap;
+      z-index: 30;
+      animation: floatUpFade 1.4s ease-out forwards;
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 77, 141, 0.35);
+      border-radius: 999px;
+    }
+
+    /* Custom Progress Dots */
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: all 0.35s ease;
+    }
+    .dot.active {
+      width: 26px;
+      background: linear-gradient(90deg, #ff1a75, #ff85b3);
+      box-shadow: 0 0 12px rgba(255, 77, 141, 0.8);
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex flex-col items-center justify-center selection:bg-pink-500/30 selection:text-pink-200">
+
+  <!-- Ambient Floating Particles Canvas -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Celebratory Heart Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Top Controls: Sound Toggle & Journey Progress -->
+  <header class="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 py-4 sm:px-6 pointer-events-none">
+    <!-- Step Progress Dots -->
+    <div id="progressDots" class="flex items-center gap-2 glass-card px-3.5 py-2 rounded-full pointer-events-auto opacity-0 transition-opacity duration-500">
+      <div class="dot active" data-step="1"></div>
+      <div class="dot" data-step="2"></div>
+      <div class="dot" data-step="3"></div>
+      <div class="dot" data-step="4"></div>
+      <div class="dot" data-step="5"></div>
+    </div>
+
+    <!-- Ambient Sound Toggle -->
+    <button id="soundToggle" type="button" aria-label="Toggle Sound"
+      class="glass-card pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm text-pink-200 hover:border-pink-400/70 transition-all cursor-pointer">
+      <svg id="soundIconOn" class="w-4 h-4 text-pink-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+      </svg>
+      <svg id="soundIconOff" class="w-4 h-4 text-pink-300/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <span id="soundLabel">Sound: Off</span>
+    </button>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 w-full max-w-2xl px-4 py-20 sm:py-16 flex flex-col items-center justify-center min-h-screen">
+
+    <!-- ==================== STAGE 1: THE ENVELOPE / START SCREEN ==================== -->
+    <section id="stage1" class="stage active flex-col items-center text-center w-full glass-card rounded-3xl p-8 sm:p-12">
+      <!-- Glowing Heart Lock Icon -->
+      <div class="relative mb-6 cursor-pointer" onclick="startJourney()">
+        <div class="absolute inset-0 bg-pink-500/20 blur-2xl rounded-full"></div>
+        <svg class="w-24 h-24 sm:w-28 sm:h-28 text-[#ff4d8d] heart-pulse relative z-10" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center z-20 pt-1">
+          <svg class="w-7 h-7 text-black/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="5" y="11" width="14" height="10" rx="2" fill="rgba(10,10,12,0.5)"/>
+            <path d="M8 11V7a4 4 0 018 0v4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="text-xs uppercase tracking-[0.28em] text-pink-300/80 mb-3">A Private Note</p>
+      <h1 class="font-serif-luxury text-4xl sm:text-5xl font-bold text-white text-glow mb-4">
+        For My Everything
+      </h1>
+      <p class="text-pink-100/75 text-sm sm:text-base max-w-md mb-8 leading-relaxed">
+        A small playable journey from my heart to yours. Please take a quiet minute and tap below.
+      </p>
+
+      <button type="button" onclick="startJourney()"
+        class="btn-neon px-8 py-3.5 rounded-full font-medium text-base sm:text-lg tracking-wide flex items-center gap-2.5 cursor-pointer">
+        <span>Unlock My Heart</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+        </svg>
+      </button>
+    </section>
+
+    <!-- ==================== STAGE 2: CATCH THE PIECES OF MY HEART ==================== -->
+    <section id="stage2" class="stage flex-col items-center text-center w-full glass-card rounded-3xl p-6 sm:p-9">
+      <p class="text-xs uppercase tracking-[0.25em] text-pink-400 mb-1">Step 1 of 4</p>
+      <h2 class="font-serif-luxury text-2xl sm:text-3xl font-bold text-white text-glow mb-2">
+        Catch the Pieces of My Heart
+      </h2>
+      <p class="text-pink-100/70 text-xs sm:text-sm mb-4">
+        Tap <span class="text-pink-400 font-semibold">5 glowing hearts</span> to put us back together and unlock my honest words.
+      </p>
+
+      <!-- Score / Heart Progress Bar -->
+      <div class="w-full flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-1.5" id="heartCounterIcons">
+          <!-- 5 empty heart icons filled by JS -->
+        </div>
+        <span id="caughtCountText" class="text-xs sm:text-sm font-medium text-pink-300">0 / 5 caught</span>
+      </div>
+
+      <!-- Interactive Game Arena -->
+      <div id="gameArena" class="game-arena mb-4">
+        <div id="arenaHint" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-pink-200/40 text-sm">
+          <span>Tap the falling pink hearts!</span>
+        </div>
+      </div>
+
+      <!-- Latest Revealed Message Box -->
+      <div id="revealedMessageBox" class="w-full min-h-[56px] rounded-2xl bg-black/50 border border-pink-500/25 flex items-center justify-center px-4 py-3 mb-5 transition-all">
+        <p id="revealedMessageText" class="text-pink-200/80 text-xs sm:text-sm italic">
+          Each heart holds a piece of what you mean to me...
+        </p>
+      </div>
+
+      <!-- Next Button (Shown when 5/5 caught) -->
+      <button id="stage2NextBtn" type="button" onclick="goToStage(3)"
+        class="hidden btn-neon px-7 py-3 rounded-full font-medium text-sm sm:text-base items-center gap-2 cursor-pointer">
+        <span>Continue to My Truths</span>
+        <span>💖</span>
+      </button>
+    </section>
+
+    <!-- ==================== STAGE 3: INTERACTIVE FLIP CARDS ==================== -->
+    <section id="stage3" class="stage flex-col items-center text-center w-full glass-card rounded-3xl p-6 sm:p-9">
+      <p class="text-xs uppercase tracking-[0.25em] text-pink-400 mb-1">Step 2 of 4</p>
+      <h2 class="font-serif-luxury text-2xl sm:text-3xl font-bold text-white text-glow mb-2">
+        Truths &amp; Promises
+      </h2>
+      <p class="text-pink-100/70 text-xs sm:text-sm mb-6">
+        Tap each card to flip it and read what I really need you to know.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mb-7">
+        <!-- Card 1 -->
+        <div class="flip-card" onclick="flipCard(this, 0)">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="w-12 h-12 rounded-full bg-pink-500/15 border border-pink-500/35 flex items-center justify-center mb-3 text-2xl">
+                💔
+              </div>
+              <h3 class="font-serif-luxury text-lg text-white font-semibold mb-1">My Mistakes</h3>
+              <span class="text-xs text-pink-300/70">Tap to open</span>
+            </div>
+            <div class="flip-card-back">
+              <h4 class="text-pink-400 text-xs uppercase tracking-widest mb-2 font-semibold">My Mistakes</h4>
+              <p class="text-xs sm:text-sm text-pink-50/90 leading-relaxed">
+                I made a lot of mistakes and I wasn't always right. I hurt the person who cares for me the most, and I am truly sorry from the bottom of my heart.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="flip-card" onclick="flipCard(this, 1)">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="w-12 h-12 rounded-full bg-pink-500/15 border border-pink-500/35 flex items-center justify-center mb-3 text-2xl">
+                🫂
+              </div>
+              <h3 class="font-serif-luxury text-lg text-white font-semibold mb-1">What You Do For Me</h3>
+              <span class="text-xs text-pink-300/70">Tap to open</span>
+            </div>
+            <div class="flip-card-back">
+              <h4 class="text-pink-400 text-xs uppercase tracking-widest mb-2 font-semibold">What You Do For Me</h4>
+              <p class="text-xs sm:text-sm text-pink-50/90 leading-relaxed">
+                You're the only one who accepts everything and calmly talks through what the actual problem is. You bring peace to my chaos.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="flip-card" onclick="flipCard(this, 2)">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="w-12 h-12 rounded-full bg-pink-500/15 border border-pink-500/35 flex items-center justify-center mb-3 text-2xl">
+                🥀
+              </div>
+              <h3 class="font-serif-luxury text-lg text-white font-semibold mb-1">How I Feel Now</h3>
+              <span class="text-xs text-pink-300/70">Tap to open</span>
+            </div>
+            <div class="flip-card-back">
+              <h4 class="text-pink-400 text-xs uppercase tracking-widest mb-2 font-semibold">How I Feel Now</h4>
+              <p class="text-xs sm:text-sm text-pink-50/90 leading-relaxed">
+                Without you, I can't handle anything. My life feels empty and completely stuck. Nothing feels right when we're not okay.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="flip-card" onclick="flipCard(this, 3)">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="w-12 h-12 rounded-full bg-pink-500/15 border border-pink-500/35 flex items-center justify-center mb-3 text-2xl">
+                💍
+              </div>
+              <h3 class="font-serif-luxury text-lg text-white font-semibold mb-1">My Promise</h3>
+              <span class="text-xs text-pink-300/70">Tap to open</span>
+            </div>
+            <div class="flip-card-back">
+              <h4 class="text-pink-400 text-xs uppercase tracking-widest mb-2 font-semibold">My Promise</h4>
+              <p class="text-xs sm:text-sm text-pink-50/90 leading-relaxed">
+                I only want you, babe. I promise to take care of you in everything, listen better, treasure you, and never let you down again.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p id="cardHintText" class="text-xs text-pink-300/70 mb-4">Flipped 0 of 4 cards</p>
+
+      <button type="button" onclick="goToStage(4)"
+        class="btn-neon px-7 py-3 rounded-full font-medium text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+        <span>Read My Letter</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+        </svg>
+      </button>
+    </section>
+
+    <!-- ==================== STAGE 4: THE APOLOGY LETTER (TYPEWRITER) ==================== -->
+    <section id="stage4" class="stage flex-col items-center w-full glass-card rounded-3xl p-6 sm:p-10 border border-pink-500/40">
+      <div class="w-full text-center mb-5">
+        <p class="text-xs uppercase tracking-[0.25em] text-pink-400 mb-1">Step 3 of 4</p>
+        <h2 class="font-serif-luxury text-2xl sm:text-3xl font-bold text-white text-glow">
+          From My Heart to Yours
+        </h2>
+      </div>
+
+      <!-- Letter Paper -->
+      <div class="w-full bg-[#0e0e12]/90 border border-pink-500/35 rounded-2xl p-6 sm:p-8 shadow-inner mb-6 text-left min-h-[260px]">
+        <p class="font-script text-2xl sm:text-3xl text-pink-400 mb-4">My dearest babe,</p>
+        <div id="letterContent" class="text-pink-50/90 text-sm sm:text-base leading-relaxed whitespace-pre-line font-light"></div>
+        <span id="typeCursor" class="cursor-blink"></span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+        <button id="skipTypeBtn" type="button" onclick="skipTypewriter()"
+          class="px-5 py-2.5 rounded-full text-xs sm:text-sm border border-pink-400/35 text-pink-200 hover:bg-pink-500/10 transition cursor-pointer">
+          Show full letter
+        </button>
+        <button id="toFinalBtn" type="button" onclick="goToStage(5)"
+          class="btn-neon px-7 py-3 rounded-full font-medium text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+          <span>One Last Question</span>
+          <span>💌</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 5: THE PLAYFUL FORGIVENESS QUESTION ==================== -->
+    <section id="stage5" class="stage flex-col items-center text-center w-full glass-card rounded-3xl p-8 sm:p-12 relative overflow-hidden">
+      <div id="questionView" class="w-full flex flex-col items-center">
+        <div class="text-5xl mb-4 heart-pulse">🥺💖</div>
+        <p class="text-xs uppercase tracking-[0.25em] text-pink-400 mb-2">Final Step</p>
+        <h2 class="font-serif-luxury text-3xl sm:text-4xl font-bold text-white text-glow mb-4 leading-tight">
+          Will you talk to me and give us another chance?
+        </h2>
+        <p id="pleadMessage" class="text-pink-200/80 text-sm sm:text-base mb-8 min-h-[24px] transition-all">
+          I'm right here, ready to listen and make everything right.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full relative min-h-[120px]">
+          <button type="button" onclick="acceptApology()"
+            class="btn-neon px-8 py-4 rounded-full font-semibold text-base sm:text-lg glow-pink cursor-pointer z-20">
+            Yes, let's talk 💖
+          </button>
+
+          <button id="noBtn" type="button"
+            onmouseenter="dodgeNoButton()" onclick="dodgeNoButton()" ontouchstart="dodgeNoButton(event)"
+            class="px-6 py-3 rounded-full text-sm font-medium border border-pink-400/30 bg-[#1a1a22] text-pink-200/80 hover:border-pink-400/60 transition-all cursor-pointer z-10">
+            I need a moment
+          </button>
+        </div>
+      </div>
+
+      <!-- Celebration Final View -->
+      <div id="celebrationView" class="hidden w-full flex-col items-center">
+        <div class="text-6xl mb-4 heart-pulse">💗✨</div>
+        <h2 class="font-script text-4xl sm:text-5xl text-pink-400 text-glow mb-3">
+          Thank you, my love
+        </h2>
+        <p class="font-serif-luxury text-xl sm:text-2xl text-white mb-4">
+          I promise to make it right.
+        </p>
+        <p class="text-pink-100/80 text-sm sm:text-base max-w-md leading-relaxed mb-8">
+          You mean the entire world to me. I'll cherish you, listen to you, and take care of you—today, tomorrow, and always. Text or call me whenever you're ready. I love you so much, babe.
+        </p>
+        <button type="button" onclick="restartJourney()"
+          class="px-6 py-2.5 rounded-full text-xs sm:text-sm border border-pink-400/40 text-pink-200 hover:bg-pink-500/15 transition cursor-pointer">
+          Replay Our Journey ↻
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =====================================================
+       WEB AUDIO SYNTHESIZER (Soft Chimes, No External Files)
+       ===================================================== */
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playChime(freq = 523.25, duration = 0.35, volume = 0.08, type = 'sine') {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration + 0.05);
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function playCelebrationChord() {
+      if (!soundEnabled) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playChime(n, 0.7, 0.07, 'triangle'), idx * 110);
+      });
+    }
+
+    document.getElementById('soundToggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIconOn').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('soundIconOff').classList.toggle('hidden', soundEnabled);
+      document.getElementById('soundLabel').textContent = soundEnabled ? 'Sound: On' : 'Sound: Off';
+      if (soundEnabled) playChime(659.25, 0.3, 0.06);
+    });
+
+    /* =====================================================
+       AMBIENT FLOATING HEARTS / PARTICLES CANVAS
+       ===================================================== */
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgParticles = [];
+
+    function resizeBgCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeBgCanvas);
+    resizeBgCanvas();
+
+    function createBgParticles() {
+      const count = Math.min(36, Math.floor(window.innerWidth / 30));
+      bgParticles = Array.from({ length: count }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        size: Math.random() * 10 + 4,
+        speedY: Math.random() * 0.45 + 0.15,
+        speedX: (Math.random() - 0.5) * 0.25,
+        opacity: Math.random() * 0.32 + 0.08,
+        isHeart: Math.random() > 0.35
+      }));
+    }
+    createBgParticles();
+
+    function drawMiniHeart(ctx, x, y, size) {
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(x, y + topCurveHeight);
+      ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+      ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.4, x, y + size);
+      ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.4, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+      ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      bgParticles.forEach(p => {
+        p.y -= p.speedY;
+        p.x += p.speedX;
+        if (p.y < -20) {
+          p.y = bgCanvas.height + 20;
+          p.x = Math.random() * bgCanvas.width;
+        }
+        bgCtx.save();
+        bgCtx.fillStyle = `rgba(255, 77, 141, ${p.opacity})`;
+        bgCtx.shadowColor = '#ff4d8d';
+        bgCtx.shadowBlur = 12;
+        if (p.isHeart) {
+          drawMiniHeart(bgCtx, p.x, p.y, p.size * 1.4);
+        } else {
+          bgCtx.beginPath();
+          bgCtx.arc(p.x, p.y, p.size * 0.4, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+        bgCtx.restore();
+      });
+      requestAnimationFrame(animateBg);
+    }
+
+    /* =====================================================
+       STAGE NAVIGATION
+       ===================================================== */
+    let currentStage = 1;
+
+    function goToStage(stageNum) {
+      playChime(440 + stageNum * 65, 0.28, 0.06);
+      const oldStage = document.getElementById(`stage${currentStage}`);
+      const newStage = document.getElementById(`stage${stageNum}`);
+
+      oldStage.classList.remove('active');
+      currentStage = stageNum;
+
+      // Update progress dots
+      const progressDots = document.getElementById('progressDots');
+      progressDots.style.opacity = stageNum >= 1 ? '1' : '0';
+      document.querySelectorAll('#progressDots .dot').forEach(dot => {
+        const s = Number(dot.getAttribute('data-step'));
+        dot.classList.toggle('active', s === stageNum);
+      });
+
+      setTimeout(() => {
+        newStage.classList.add('active');
+        if (stageNum === 2) startHeartGame();
+        if (stageNum === 4) startTypewriter();
+      }, 150);
+    }
+
+    function startJourney() {
+      goToStage(2);
+    }
+
+    /* =====================================================
+       STAGE 2: CATCH THE PIECES OF MY HEART MINI-GAME
+       ===================================================== */
+    const heartMessages = [
+      "You always listen to me with patience 💕",
+      "You understand what the real problem is 🌸",
+      "Without you, I feel lost & empty 💔",
+      "I made mistakes and I'm truly sorry 🥺",
+      "I want to take care of you forever 💍"
+    ];
+
+    let caughtCount = 0;
+    let gameInterval = null;
+    let gameActive = false;
+
+    function renderHeartCounter() {
+      const container = document.getElementById('heartCounterIcons');
+      container.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const filled = i < caughtCount;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('class', `w-5 h-5 transition-all duration-300 ${filled ? 'text-[#ff4d8d] scale-110' : 'text-pink-300/25'}`);
+        svg.setAttribute('fill', 'currentColor');
+        svg.innerHTML = '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>';
+        container.appendChild(svg);
+      }
+      document.getElementById('caughtCountText').textContent = `${caughtCount} / 5 caught`;
+    }
+
+    function startHeartGame() {
+      const arena = document.getElementById('gameArena');
+      arena.querySelectorAll('.falling-heart').forEach(el => el.remove());
+      caughtCount = 0;
+      gameActive = true;
+      renderHeartCounter();
+      document.getElementById('stage2NextBtn').classList.add('hidden');
+      document.getElementById('stage2NextBtn').classList.remove('flex');
+      document.getElementById('arenaHint').style.display = 'flex';
+      document.getElementById('revealedMessageText').textContent = 'Each heart holds a piece of what you mean to me...';
+
+      if (gameInterval) clearInterval(gameInterval);
+      spawnHeart();
+      gameInterval = setInterval(() => {
+        if (gameActive && caughtCount < 5) spawnHeart();
+      }, 950);
+    }
+
+    function spawnHeart() {
+      const arena = document.getElementById('gameArena');
+      const arenaRect = arena.getBoundingClientRect();
+      if (arenaRect.width === 0) return;
+
+      const heart = document.createElement('div');
+      heart.className = 'falling-heart';
+      const size = Math.random() * 14 + 36;
+      const startX = Math.random() * (arenaRect.width - size - 16) + 8;
+      heart.style.left = `${startX}px`;
+      heart.style.top = `-48px`;
+      heart.style.width = `${size}px`;
+      heart.style.height = `${size}px`;
+      heart.innerHTML = `<svg viewBox="0 0 24 24" class="w-full h-full text-[#ff4d8d]" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>`;
+
+      let posY = -48;
+      const speed = Math.random() * 1.15 + 1.35;
+      let removed = false;
+
+      const catchHandler = (e) => {
+        e.preventDefault();
+        if (removed || !gameActive || caughtCount >= 5) return;
+        removed = true;
+        document.getElementById('arenaHint').style.display = 'none';
+
+        const msg = heartMessages[caughtCount];
+        caughtCount++;
+        renderHeartCounter();
+        playChime(523.25 + caughtCount * 90, 0.4, 0.08, 'triangle');
+
+        // Floating pop text
+        const pop = document.createElement('div');
+        pop.className = 'pop-text text-sm';
+        pop.textContent = `+1 ❤️`;
+        pop.style.left = `${startX + size / 2}px`;
+        pop.style.top = `${Math.max(24, posY)}px`;
+        arena.appendChild(pop);
+        setTimeout(() => pop.remove(), 1400);
+
+        document.getElementById('revealedMessageText').textContent = msg;
+        heart.remove();
+
+        if (caughtCount >= 5) {
+          gameActive = false;
+          clearInterval(gameInterval);
+          arena.querySelectorAll('.falling-heart').forEach(el => el.remove());
+          const nextBtn = document.getElementById('stage2NextBtn');
+          nextBtn.classList.remove('hidden');
+          nextBtn.classList.add('flex');
+          document.getElementById('arenaHint').style.display = 'flex';
+          document.getElementById('arenaHint').innerHTML = `<span class="text-pink-300 font-medium text-base">You put my heart back together 💖</span>`;
+          playCelebrationChord();
+        }
+      };
+
+      heart.addEventListener('click', catchHandler);
+      heart.addEventListener('touchstart', catchHandler, { passive: false });
+      arena.appendChild(heart);
+
+      function fall() {
+        if (removed || !gameActive) return;
+        posY += speed;
+        heart.style.top = `${posY}px`;
+        if (posY > arena.clientHeight + 20) {
+          removed = true;
+          heart.remove();
+        } else {
+          requestAnimationFrame(fall);
+        }
+      }
+      requestAnimationFrame(fall);
+    }
+
+    /* =====================================================
+       STAGE 3: FLIP CARDS
+       ===================================================== */
+    const flippedSet = new Set();
+
+    function flipCard(cardEl, index) {
+      cardEl.classList.toggle('flipped');
+      flippedSet.add(index);
+      playChime(587.33 + index * 45, 0.25, 0.05);
+      document.getElementById('cardHintText').textContent =
+        flippedSet.size === 4
+          ? 'All 4 truths read! Whenever you are ready, read my letter 💌'
+          : `Flipped ${flippedSet.size} of 4 cards`;
+    }
+
+    /* =====================================================
+       STAGE 4: APOLOGY LETTER (TYPEWRITER EFFECT)
+       ===================================================== */
+    const fullLetter = `I made a lot of mistakes, babe, and I'm so sorry. I know I haven't always handled things the right way, and I never meant to make you feel hurt or unappreciated.
+
+You're the only one who accepts everything about me and calmly talks through what's really wrong. You've always been the strongest and kindest part of my life.
+
+Without you, I can't handle anything. My life feels empty and completely stuck. I only want you, and I promise to take care of you, listen to you, and cherish you in every single way.
+
+Always yours,
+Me ❤️`;
+
+    let typeTimer = null;
+    let typeIdx = 0;
+
+    function startTypewriter() {
+      const container = document.getElementById('letterContent');
+      const cursor = document.getElementById('typeCursor');
+      container.textContent = '';
+      cursor.style.display = 'inline-block';
+      document.getElementById('skipTypeBtn').style.display = 'inline-block';
+      typeIdx = 0;
+
+      if (typeTimer) clearInterval(typeTimer);
+      typeTimer = setInterval(() => {
+        if (typeIdx < fullLetter.length) {
+          container.textContent += fullLetter.charAt(typeIdx);
+          typeIdx++;
+        } else {
+          clearInterval(typeTimer);
+          cursor.style.display = 'none';
+          document.getElementById('skipTypeBtn').style.display = 'none';
+        }
+      }, 28);
+    }
+
+    function skipTypewriter() {
+      if (typeTimer) clearInterval(typeTimer);
+      document.getElementById('letterContent').textContent = fullLetter;
+      document.getElementById('typeCursor').style.display = 'none';
+      document.getElementById('skipTypeBtn').style.display = 'none';
+    }
+
+    /* =====================================================
+       STAGE 5: PLAYFUL DODGING "NO" BUTTON & CONFETTI
+       ===================================================== */
+    const pleadMessages = [
+      "Wait, please? 🥺",
+      "I'll bring your favorite food! 🍕🍦",
+      "Pretty please, babe? 💖",
+      "I promise I'll listen to everything! 🫂",
+      "You're my whole world, don't say no 🌸"
+    ];
+    let dodgeCount = 0;
+
+    function dodgeNoButton(e) {
+      if (e) e.preventDefault();
+      const btn = document.getElementById('noBtn');
+      const msgEl = document.getElementById('pleadMessage');
+
+      msgEl.textContent = pleadMessages[dodgeCount % pleadMessages.length];
+      dodgeCount++;
+
+      playChime(330, 0.18, 0.05, 'sine');
+
+      const offsetX = (Math.random() - 0.5) * 140;
+      const offsetY = (Math.random() - 0.5) * 70;
+      btn.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+    }
+
+    function acceptApology() {
+      playCelebrationChord();
+      document.getElementById('questionView').classList.add('hidden');
+      const cel = document.getElementById('celebrationView');
+      cel.classList.remove('hidden');
+      cel.classList.add('flex');
+      launchConfetti();
+    }
+
+    function restartJourney() {
+      document.getElementById('questionView').classList.remove('hidden');
+      const cel = document.getElementById('celebrationView');
+      cel.classList.add('hidden');
+      cel.classList.remove('flex');
+      document.getElementById('noBtn').style.transform = 'translate(0,0)';
+      dodgeCount = 0;
+      flippedSet.clear();
+      document.querySelectorAll('.flip-card').forEach(c => c.classList.remove('flipped'));
+      goToStage(1);
+    }
+
+    /* =====================================================
+       HEART CONFETTI BURST
+       ===================================================== */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnim = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      confettiPieces = Array.from({ length: 75 }, () => ({
+        x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 120,
+        y: confettiCanvas.height / 2 + (Math.random() - 0.5) * 60,
+        vx: (Math.random() - 0.5) * 12,
+        vy: Math.random() * -12 - 4,
+        gravity: 0.25,
+        size: Math.random() * 12 + 8,
+        color: ['#ff1a75', '#ff4d8d', '#ff85b3', '#ffc2d9', '#ffffff'][Math.floor(Math.random() * 5)],
+        alpha: 1
+      }));
+
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      function tick() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let alive = false;
+        confettiPieces.forEach(p => {
+          p.vy += p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.008;
+          if (p.alpha > 0) {
+            alive = true;
+            cCtx.save();
+            cCtx.globalAlpha = Math.max(0, p.alpha);
+            cCtx.fillStyle = p.color;
+            drawMiniHeart(cCtx, p.x, p.y, p.size);
+            cCtx.restore();
+          }
+        });
+        if (alive) {
+          confettiAnim = requestAnimationFrame(tick);
+        } else {
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+      tick();
+    }
+
+    /* =====================================================
+       START ON WINDOW LOAD
+       ===================================================== */
+    window.onload = function () {
+      animateBg();
+    };
+  </script>
+</body>
+</html>
